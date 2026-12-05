@@ -2,6 +2,10 @@
 
 Python driver for the KY-040 rotary encoder on Linux, e.g. a Raspberry Pi.
 
+<img src="https://sensorkit.joy-it.net/files/files/sensors/KY-040/KY-040.png" alt="KY-040 rotary encoder module" width="260">
+
+<sub>Picture: [Joy-IT SensorKit, KY-040](https://sensorkit.joy-it.net/en/sensors/ky-040)</sub>
+
 - Uses the Linux GPIO character device (libgpiod v2): the kernel reports every edge, no polling
 - Software filtering of the noisy encoder signals, no hardware changes needed
 - One or more encoders, on any GPIO pins
