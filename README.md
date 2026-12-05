@@ -3,7 +3,8 @@
 
 ## Overview
 * Raspberry Pi library written in Python for the encoder KY-040
-* Uses polling and software debouncing -> no hardware changes needed
+* Uses the Linux GPIO character device (libgpiod v2): the kernel reports every edge, no polling
+* Software filtering of the noisy encoder signals -> no hardware changes needed
 * Allows the usage of one or more encoders
 * Usable on every GPIO pin
 
@@ -20,7 +21,7 @@ Import the library into your project:
 ```python
 from HeRo.KY040 import Encoder
 ```
-Define two callback functions and create a new encoder object. You need to pass the CLK, DT, and SW pin. You can decide to use the GPIO or the BOARD pin numbering used by RPi.GPIO library. Just pass "BOARD" or "GPIO". Default is "BOARD". As well pass two callback functions called when a rotation or a button state change occurs.
+Define two callback functions and create a new encoder object. You need to pass the CLK, DT, and SW pin. You can use the BCM GPIO numbers or the BOARD header pin numbers. Just pass "BCM" or "BOARD". Default is "BCM". As well pass two callback functions called when a rotation or a button state change occurs.
 ```python
 # callback function for encoder rotation
 def encoderRotationCallback(clockwise: bool) -> None:
@@ -36,14 +37,17 @@ def encoderButtonCallback(pressed: bool) -> None:
     else:
         print ("ENCODER: Button released")
 
-myEncoder = Encoder(PIN_CLK, PIN_DT, PIN_SW encoderRotationCallback, encoderButtonCallback, "BOARD")
+myEncoder = Encoder(PIN_CLK, PIN_DT, PIN_SW, encoderRotationCallback, encoderButtonCallback, "BOARD")
 ```
+Call `myEncoder.close()` (or use the encoder as a context manager) to release the GPIO lines.
 Have a look at the example code for more details.
 
 ## Requirements
-This library uses the standard library RPi.GPIO. Usually this Python library is installed by default. If not use the following command to install this library:
+Version 2.x uses the Python bindings of libgpiod v2 (`gpiod` >= 2.0) and needs a kernel with the GPIO character device (`/dev/gpiochip*`), e.g. Raspberry Pi kernels 6.x where the old sysfs based RPi.GPIO edge detection no longer works.
 ```
-sudo apt-get install python-rpi.gpio
+sudo apt-get install python3-libgpiod   # Debian/Raspberry Pi OS >= trixie (bookworm only has v1.6)
+# or
+pip install gpiod
 ```
 
 ## Licence and Copyright
