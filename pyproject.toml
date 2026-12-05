@@ -9,7 +9,7 @@ name = "hero-ky040"
 dynamic = ["version"]
 description = "Driver for the KY-040 rotary encoder on Linux (libgpiod v2), with software debouncing"
 readme = "README.md"
-license = "GPL-3.0-only"
+license = "GPL-2.0-or-later"
 authors = [{ name = "Leonhard Hesse", email = "service@hero-devs.de" }]
 requires-python = ">=3.9"
 dependencies = ["gpiod>=2.0"]

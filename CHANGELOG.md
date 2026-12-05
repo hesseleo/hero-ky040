@@ -4,6 +4,7 @@
 
 Breaking changes:
 
+- License changed from GPL-3.0-only to GPL-2.0-or-later
 - Package renamed: `pip install hero-ky040`, `from hero_ky040 import Encoder`
   (was distribution `KY040`, import `from HeRo.KY040 import Encoder`)
 - Uses libgpiod v2 (`gpiod` >= 2.0) instead of RPi.GPIO. RPi.GPIO sets up edge detection
