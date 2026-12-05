@@ -1,0 +1,36 @@
+[build-system]
+# hatchling: SPDX license string, src layout and py.typed work out of the box; Yocto scarthgap
+# has it (inherit python_hatchling)
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hero-ky040"
+dynamic = ["version"]
+description = "Driver for the KY-040 rotary encoder on Linux (libgpiod v2), with software debouncing"
+readme = "README.md"
+license = "GPL-3.0-only"
+authors = [{ name = "Leonhard Hesse", email = "service@hero-devs.de" }]
+requires-python = ">=3.9"
+dependencies = ["gpiod>=2.0"]
+keywords = ["KY-040", "rotary encoder", "raspberry pi", "gpio", "libgpiod"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Hardware",
+]
+
+[project.urls]
+Homepage = "https://github.com/hesseleo/hero-ky040"
+Changelog = "https://github.com/hesseleo/hero-ky040/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/hero_ky040/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

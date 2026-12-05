@@ -1,62 +1,97 @@
-# HeRo_KY-040
-![This is an image](https://www.linkerkit.de/images/thumb/d/d5/ky-040.jpg/358px-ky-040.jpg)
+# hero-ky040
 
-## Overview
-* Raspberry Pi library written in Python for the encoder KY-040
-* Uses the Linux GPIO character device (libgpiod v2): the kernel reports every edge, no polling
-* Software filtering of the noisy encoder signals -> no hardware changes needed
-* Allows the usage of one or more encoders
-* Usable on every GPIO pin
+Python driver for the KY-040 rotary encoder on Linux, e.g. a Raspberry Pi.
 
-## Basic Knowledge and Special Thanks
-This library is based on the experiences and knowledge of John Main. He made a really good job explaining the possibility of how immediately tame the really noisy encoder KY-040. So if you are interested in how it works exactly have a look at his website: https://www.best-microcontroller-projects.com/rotary-encoder.html
+- Uses the Linux GPIO character device (libgpiod v2): the kernel reports every edge, no polling
+- Software filtering of the noisy encoder signals, no hardware changes needed
+- One or more encoders, on any GPIO pins
+- Callbacks for rotation (clockwise / counterclockwise) and button (pressed / released)
 
-## Installation
-I recommend you to use pip to install this library. Just run the following command:
-```
-sudo pip install git+https://github.com/LeoH1310/HeRo_KY-040.git
-```
-## Example Usage on Raspberry Pi
-Import the library into your project:
-```python
-from HeRo.KY040 import Encoder
-```
-Define two callback functions and create a new encoder object. You need to pass the CLK, DT, and SW pin. You can use the BCM GPIO numbers or the BOARD header pin numbers. Just pass "BCM" or "BOARD". Default is "BCM". As well pass two callback functions called when a rotation or a button state change occurs.
-```python
-# callback function for encoder rotation
-def encoderRotationCallback(clockwise: bool) -> None:
-    if (clockwise):
-        print ("ENCODER: Clockwise")
-    else:
-        print ("ENCODER: Counterclockwise")
-
-# callback function for encoder button
-def encoderButtonCallback(pressed: bool) -> None:
-    if (pressed):
-        print ("ENCODER: Button pressed")    
-    else:
-        print ("ENCODER: Button released")
-
-myEncoder = Encoder(PIN_CLK, PIN_DT, PIN_SW, encoderRotationCallback, encoderButtonCallback, "BOARD")
-```
-Call `myEncoder.close()` (or use the encoder as a context manager) to release the GPIO lines.
-Have a look at the example code for more details.
+The filter is based on the work of John Main, who explains very well how to tame the noisy
+KY-040: https://www.best-microcontroller-projects.com/rotary-encoder.html
 
 ## Requirements
-Version 2.x uses the Python bindings of libgpiod v2 (`gpiod` >= 2.0) and needs a kernel with the GPIO character device (`/dev/gpiochip*`), e.g. Raspberry Pi kernels 6.x where the old sysfs based RPi.GPIO edge detection no longer works.
+
+- Linux with the GPIO character device (`/dev/gpiochip*`), e.g. Raspberry Pi kernels 6.x, where
+  the old sysfs based edge detection of RPi.GPIO no longer works
+- Python >= 3.9 with the libgpiod v2 bindings (`gpiod` >= 2.0). They are installed with the
+  package; on Debian / Raspberry Pi OS >= trixie also as `python3-libgpiod`
+  (bookworm only has v1.6)
+- Read and write access to `/dev/gpiochip*` (root or group `gpio`)
+
+## Installation
+
+```sh
+pip install git+https://github.com/hesseleo/hero-ky040.git
 ```
-sudo apt-get install python3-libgpiod   # Debian/Raspberry Pi OS >= trixie (bookworm only has v1.6)
-# or
-pip install gpiod
+
+## Wiring
+
+| KY-040 | Raspberry Pi |
+|---|---|
+| CLK | any GPIO, e.g. GPIO5 (pin 29) |
+| DT | any GPIO, e.g. GPIO6 (pin 31) |
+| SW | any GPIO, e.g. GPIO13 (pin 33) |
+| + | 3.3 V |
+| GND | GND |
+
+The driver enables the internal pull-up resistors.
+
+## Usage
+
+```python
+from hero_ky040 import Encoder
+
+def onRotation(clockwise: bool) -> None:
+    print("clockwise" if clockwise else "counterclockwise")
+
+def onButton(pressed: bool) -> None:
+    print("pressed" if pressed else "released")
+
+encoder = Encoder(5, 6, 13, onRotation, onButton)            # BCM GPIO numbers
+# or header pin numbers:
+# encoder = Encoder(29, 31, 33, onRotation, onButton, "BOARD")
+...
+encoder.close()                                              # release the GPIO lines
 ```
+
+The encoder is also a context manager (`with Encoder(...) as encoder:`). The callbacks run in the
+event thread of the encoder, so they should return quickly.
+
+`Encoder` parameters:
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `clockPin`, `dataPin`, `buttonPin` | | pins connected to CLK, DT and SW |
+| `rotaryCallback(clockwise)` | | called on every valid rotation step |
+| `buttonCallback(pressed)` | | called on every valid button press and release |
+| `gpioMode` | `"BCM"` | `"BCM"` (GPIO numbers) or `"BOARD"` (header pin numbers) |
+| `chip` | GPIO chip labeled `pinctrl-bcm2835` | GPIO chip device, e.g. `/dev/gpiochip0` |
+| `buttonDebounce` | 5 ms | debounce period of the button, applied by the kernel |
+
+A complete example is in [examples/basic.py](examples/basic.py).
+
+## Development
+
+```sh
+python3 -m venv .venv && . .venv/bin/activate
+pip install pytest
+python3 -m pytest                  # no hardware needed, libgpiod is faked
+```
+
+Changes per version: [CHANGELOG.md](CHANGELOG.md)
 
 ## Licence and Copyright
-Copyright (c) 2022 HeRo Developers  
-Author: Leonhard Hesse  
-Created: September 2022
 
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3.
+Copyright (c) 2022 HeRo Developers
+Author: Leonhard Hesse
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU General Public License as published by the Free Software Foundation, version 3.
 
-You should have received a copy of the GNU General Public License along with this program. If not, see <http://www.gnu.org/licenses/>.
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
+even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If
+not, see <http://www.gnu.org/licenses/>.
